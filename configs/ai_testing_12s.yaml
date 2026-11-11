@@ -1,37 +1,35 @@
-# AI_Testing candidate configuration (branch AI_Testing).
-# Copied from example_drone.yaml on 2026-11-11. Control, vehicle and environment are
-# unchanged; battery Voc and eta_bus are unchanged. Differences are marked "AI:".
+# AI_Testing candidate — primary prop 5x11E at ~275 A pack current (branch AI_Testing).
+# Control, vehicle and environment match example_drone.yaml. Differences marked "AI:".
 #
-# This file is also the base for ai_testing/sweeps.py, which overrides the motor and
-# prop for its sweeps and uses the motor + prop written here for the sensitivity study.
+# Design point: DC=0.9, Voc=50.4 (12S @ 4.20 V/cell), target pack current ~275 A.
+# With estimated Rbat=0.04 this motor lands ~244 A; with Rbat=0.02 it lands ~290 A.
+# See ai_testing/out/motors_at_275A.csv and the chat recommendations.
 
 control:
-  DC: 0.9                      # unchanged
+  DC: 0.9
 
 vehicle:
-  mass_kg: 0.85                # unchanged (light for 2 x 6S packs + 4 motors; changes speed by <1%)
-  CdA: 0.006                   # unchanged
+  mass_kg: 0.85
+  CdA: 0.006
   N: 4
 
 environment:
-  p_Pa: 101592                 # unchanged
-  T_K: 300.93                  # unchanged
-  mu: 1.85e-5                  # unchanged
+  p_Pa: 101592
+  T_K: 300.93
+  mu: 1.85e-5
 
 motor:
-  # AI: 900 Kv, 3115-class winding. Numbers are the T-Motor Velox V3115 900Kv datasheet
-  # (10 s ratings: 83 A, 1894 W; 113 g).
-  Kv: 900
-  Rm: 0.03808                  # ohm, datasheet internal resistance
-  I0: 1.57                     # A, datasheet idle current at 10 V
+  # AI: T-Motor Velox V3115 1050Kv datasheet (closest stock wind to 5x11E @ ~275 A)
+  # 10 s ratings: 83.6 A / 1903 W; mass 112.7 g
+  Kv: 1050
+  Rm: 0.03384                 # ohm
+  I0: 1.79                    # A @ 10 V
 
 battery:
-  Voc: 50.4                    # unchanged: 12S at 4.20 V/cell
-  Rbat: 0.04                   # AI: estimate for 2 x SMC HP Plus 6S 2400 incl. leads (example had 0.02)
-  # SMC publishes no IR for this pack. Estimate range 0.035-0.045; measure and replace.
-  # For 2 x HCL-RS 6S 1600 use about 0.05 and Ah_rating 1.6.
-  eta_bus: 0.97                # unchanged
-  Ah_rating: 2.4               # AI: 2 x HP Plus 2400 mAh in series (example had 2.8)
+  Voc: 50.4
+  Rbat: 0.04                  # AI: estimate for 2 x SMC HP Plus 6S 2400 + leads; measure and replace
+  eta_bus: 0.97
+  Ah_rating: 2.4              # AI: 2 x 2400 mAh in series
 
 propeller:
   json: ../../prop_data/5x11E_analysed.json
